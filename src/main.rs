@@ -1,9 +1,6 @@
 use std::io;
 
-use crossterm::{
-    event::{self, Event, KeyCode, KeyEvent, KeyEventKind},
-    terminal,
-};
+use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind};
 use ratatui::{
     buffer::Buffer,
     layout::Rect,
@@ -28,6 +25,7 @@ impl App {
     pub fn run(&mut self, terminal: &mut DefaultTerminal) -> io::Result<()> {
         while !self.exit {
             terminal.draw(|frame| self.draw(frame))?;
+            self.handle_events()?;
         }
         Ok(())
     }
@@ -58,7 +56,7 @@ impl App {
     }
 
     fn reload(&mut self) {
-        todo!()
+        self.counter += 1;
     }
 }
 
@@ -81,4 +79,3 @@ impl Widget for &App {
             .render(area, buf);
     }
 }
-
