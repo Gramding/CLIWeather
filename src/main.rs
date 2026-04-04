@@ -1,4 +1,7 @@
 use std::io;
+mod weather;
+use open_meteo_rs::forecast::{ForecastResult, ForecastResultHourly};
+pub use weather::Weather;
 
 use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind};
 use ratatui::{
@@ -6,7 +9,7 @@ use ratatui::{
     layout::Rect,
     style::Stylize,
     symbols::border,
-    text::{Line, Text},
+    text::{Line, Text, ToText},
     widgets::{Block, Paragraph, Widget},
     DefaultTerminal, Frame,
 };
@@ -50,6 +53,12 @@ impl App {
             _ => {}
         }
     }
+    async fn get_data(self) -> String {
+        let mut weath = Weather {};
+        let mut temp = weath.get_temperature().await;
+        let mut str: String = temp;
+        str
+    }
 
     fn exit(&mut self) {
         self.exit = true;
@@ -63,15 +72,13 @@ impl App {
 impl Widget for &App {
     fn render(self, area: Rect, buf: &mut Buffer) {
         let title = Line::from(" Weather App ".bold());
-        let instructions = Line::from(vec![" Refresh ".into(), " <r> ".black().bold()]);
+        let temp = self.get_data();
+        let instructions = Line::from(vec![" Refresh ".into(), " <r> ".white().bold()]);
         let block = Block::bordered()
             .title(title.centered())
             .title_bottom(instructions.centered())
             .border_set(border::THICK);
-        let counter_text = Text::from(vec![Line::from(vec![
-            "Value: ".into(),
-            self.counter.to_string().black(),
-        ])]);
+        let counter_text = Text::from(vec![Line::from(vec!["Value: ".into(), temp])]);
 
         Paragraph::new(counter_text)
             .centered()
